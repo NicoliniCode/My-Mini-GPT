@@ -11,6 +11,8 @@ A página tem quatro partes principais:
 
 ## Como abrir
 
-Baixe o arquivo `index.html` e abra no navegador. Não precisa instalar nada. No GitHub, clicar no arquivo mostra só o código da página.
+Abra [a página no navegador](https://nicolinicode.github.io/My-Mini-GPT/exemplos/do-pedido-ao-codigo/). Não precisa instalar nada.
+
+Para usar sem internet, baixe o arquivo `index.html` e abra no navegador. No GitHub, clicar no arquivo mostra só o código da página.
 
 Fora a miniatura, os tamanhos, as chances e as pistas são ilustrativos. O projeto do exemplo é inventado.
