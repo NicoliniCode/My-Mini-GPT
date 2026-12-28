@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Do pedido ao código</title>
+<meta name="claude:search" content="Explicação interativa, em português, de como o Claude Code lê um projeto e escreve código. Compara duas versões do mesmo projeto, só com CLAUDE.md e arquivos .md ou completa com skills e agentes, e mostra o consumo de tokens passo a passo. Depois abre a máquina, com o código nascendo um token de cada vez, e uma miniatura que roda de verdade mostra o vocabulário, a GPU e a volta dos números para o texto. Fundo claro, barras e mosaico coloridos. Simulador de contexto, LLM e GPU para leigos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--soft:light-dark(#4a565c,#a9b8bf);--pane:light-dark(#e3ecf0,#18262d);--card:light-dark(#fff,#0f181d);--line:light-dark(#b9c9d0,#34474f);
+--sis:light-dark(#6d7a80,#93a3aa);--ped:light-dark(#2e6f8e,#6db6d8);--ski:light-dark(#8a6500,#dcb345);--ant:light-dark(#6a4a9c,#b89ae6);--out:light-dark(#d30f08,#ff6a5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.4vw,52px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+header.band{padding-top:0;padding-bottom:20px}header .in::before{content:"";display:block;width:52px;height:18px;background:#e3120b;margin-bottom:18px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(26px,3vw,36px);margin-bottom:10px}h3{font-size:16px;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}header p{margin-top:10px;color:var(--soft)}.lead{color:var(--soft);margin-bottom:22px}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.pane{background:var(--pane)}a{color:var(--ped)}
+button{font:500 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);min-height:44px;padding:8px 14px;cursor:pointer;border-radius:3px}
+button:hover{border-color:var(--ink)}button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--ped);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#go,.red{background:#d30f08;border-color:#d30f08;color:#fff;font-weight:600;min-width:128px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#et{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}#et button{text-align:left}
+#msg{margin:12px 0;min-height:3.1em;font-size:15px}
+.gridm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);padding:16px;display:flex;flex-direction:column;gap:10px}.card.w{grid-column:1/-1}
+.hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.hd span,.sm{font-size:13px;color:var(--soft)}
+@media(min-width:1080px){.gridm{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr)}.card.w{grid-column:3;grid-row:1/3}.card.w pre{flex:1 1 0;max-height:none!important}}
+@media(max-width:560px){.gridm{grid-template-columns:minmax(0,1fr)}#et button{font-size:13px;padding:8px}}
+.sis{--c:var(--sis)}.ped{--c:var(--ped)}.ski{--c:var(--ski)}.ant{--c:var(--ant)}.out{--c:var(--out)}
+#mos{display:grid;grid-template-columns:repeat(auto-fill,9px);gap:2px;justify-content:space-between;align-content:start;min-height:120px}
+#mos i{height:9px;background:var(--c);opacity:.32;cursor:pointer}#mos i.on{opacity:1;outline:2px solid var(--ink)}#mos i.now{opacity:1;background:var(--out);outline:2px solid var(--out);outline-offset:1px}#mos i.off{display:none}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px}.key span{color:var(--c);font-weight:600}
+#pis{display:grid;gap:8px;font-size:13px;min-height:132px;align-content:start}#pis div{color:var(--soft)}#pis b{color:var(--c)}#pis code{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+mark{background:var(--c);color:var(--bg);padding:0 2px}
+#mat{display:grid;grid-template-columns:22px 10px repeat(12,minmax(0,1fr));gap:3px}#mat i{height:15px;background:var(--k);opacity:var(--o)}#mat .r{height:20px;margin-top:8px;opacity:1;background:color-mix(in srgb,var(--k) var(--p),var(--card));border:0;padding:0;min-height:0;border-radius:0;cursor:pointer}#mat .sel{outline:2px solid var(--ink)}#mat .r:focus-visible{outline:3px solid var(--ped)}
+#cam{display:grid;grid-template-columns:repeat(24,1fr);gap:3px}#cam i{height:8px;background:var(--line)}#cam.a i{animation:c .42s calc(var(--n)*14ms) both}@keyframes c{40%{background:var(--out)}}
+@media(prefers-reduced-motion:reduce){#cam.a i{animation:none}}
+#conta{font-size:13px;min-height:5em}
+.b{display:grid;grid-template-columns:minmax(0,104px) minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px;min-height:27px}.b code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b div{height:14px;background:var(--line)}.b div i{display:block;height:100%;background:var(--sis)}.b.s{font-weight:600;color:var(--out)}.b.s div i{background:var(--out)}.b span{text-align:right;font-variant-numeric:tabular-nums}
+#por{font-size:14px;min-height:4.6em}
+#cod{margin:0;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;max-height:420px;min-height:230px;position:relative}
+#cod span{cursor:pointer}#cod span:hover{background:var(--pane)}#cod .now{background:var(--out);color:var(--bg)}#cod .now.nl::before{content:"↵"}
+#pas button{padding:8px 11px}
+.duo{display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}}
+#versoes h4{margin:6px 0 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#versoes h4 span{font-weight:400;font-variant-numeric:tabular-nums}
+.cap{font-size:15px;min-height:4.7em}
+.tree{font-size:13px;line-height:1.5}.tree div{display:flex;justify-content:space-between;gap:8px;padding:1px 6px;color:var(--soft);white-space:pre}.tree span:first-child{overflow:hidden;text-overflow:ellipsis}.tree .in1{color:var(--ink);background:color-mix(in srgb,var(--c) 22%,var(--card));font-weight:600}.tree .ag{color:var(--ink);outline:1px dashed var(--c);outline-offset:-1px}
+.jan{height:30px;display:flex;background:var(--pane)}.jan i,.ped2 i{background:var(--c)}.jan.p{height:18px}
+.ped2{display:flex;align-items:flex-end;gap:5px;height:104px;border-bottom:1px solid var(--line)}.ped2 div{flex:1 1 0;max-width:44px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.ped2 i{display:block}.ped2 .re{background:var(--line)}.ped2 .nv{background:var(--ink)}.ped2 .g .nv{background:var(--ant)}
+.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:6px}.fig strong{display:block;font:600 clamp(20px,2.3vw,30px)/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}.fig span{font-size:13px;color:var(--soft);display:block;line-height:1.35;margin-top:4px}
+#res{margin-top:16px;max-width:80ch;font-weight:500}
+.arq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);margin-bottom:20px}.arq>div{padding:16px;background:var(--pane)}.arq .gde{background:var(--ped);color:var(--bg)}.arq p{font-size:15px;margin-top:4px}@media(max-width:640px){.arq{grid-template-columns:minmax(0,1fr)}.arq .gde{padding-bottom:64px}}
+#vmsg{margin:14px 0;min-height:4.7em}
+.vg{display:grid;gap:12px;grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr) minmax(0,1.1fr)}@media(max-width:900px){.vg{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#cus{grid-column:1/-1}}@media(max-width:640px){.vg{grid-template-columns:minmax(0,1fr)}#vlis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}}
+.vg .card{background:var(--pane);outline:3px solid transparent;outline-offset:-3px}.vg .card.at{outline-color:var(--out)}
+#vlis div{display:flex;gap:10px;font-size:13px;height:22px;align-items:center;padding:0 6px;white-space:pre}#vlis b{width:2ch;text-align:right;color:var(--soft);font-weight:400}#vlis .li{background:var(--out);color:var(--bg)}#vlis .li b{color:inherit}
+#vgpu{display:grid;grid-template-columns:22px minmax(0,1.1fr) 16px minmax(0,1.1fr) 16px minmax(0,1.9fr);column-gap:clamp(5px,1.1vw,14px);align-items:center}#vgpu h4{font-size:13px;font-weight:600;margin:0 0 8px;line-height:1.25;align-self:end}
+.mt{display:grid;gap:2px}.mt i{height:20px;background:var(--k);opacity:var(--o)}.mt.c6{grid-template-columns:repeat(6,minmax(0,1fr))}.mt.no i{background:var(--line);opacity:1}#vgpu .li{outline:2px solid var(--out);outline-offset:0;opacity:1}.nb{display:grid;gap:2px;font-size:13px;text-align:right}.nb span{height:20px;line-height:20px}.nb .li{background:var(--out);color:var(--bg)}
+.sc{display:grid;gap:2px}.sc div{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:4px;height:20px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}.sc i{display:block;height:14px;background:var(--sis)}.sc span{text-align:right}.sc .li{outline:0!important;color:var(--out);font-weight:600}.sc .li i{background:var(--out)}.ap{opacity:.3}
+#vcon{min-height:4.6em}
+#vbal p{background:var(--ped);color:var(--bg);padding:8px 12px;width:max-content;max-width:100%;margin-left:auto}#vout{background:var(--card);margin:10px 0 0;padding:12px;min-height:5.4em;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}#vout mark,#vnum mark{background:var(--out)}
+#vnum{font-size:14px;line-height:1.7;min-height:3.4em;overflow-wrap:anywhere}
+.ori{display:grid}.ori>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:8px 24px;padding:16px 0;border-top:1px solid var(--line);align-items:center}.ori code{font-size:14px;overflow-wrap:anywhere}.ori ul{list-style:none;margin:0;padding:0;font-size:15px}.ori b{color:var(--c)}
+@media(max-width:700px){.ori>div{grid-template-columns:minmax(0,1fr)}.ori button{justify-self:start}}
+.cr{margin:14px 0}.cr p{display:flex;justify-content:space-between;gap:12px;max-width:none}.cr strong{font-size:24px;font-family:"Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}.cr div{display:flex;height:34px}.cr i{background:var(--c)}
+.cr .pe{background:repeating-linear-gradient(90deg,var(--sis) 0 7px,transparent 7px 9px)}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--c)}
+.tk{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:18px;font-size:13px}.tk span{border:1px solid var(--c);padding:1px 5px;white-space:pre}.tk br{display:none}.tk u{flex-basis:100%;height:0}
+.nt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px}.nt p{margin-top:6px}
+</style></head><body>
+<header class="band"><div class="in"><h1>O que o modelo lê e como ele escreve o código</h1>
+<p>A tarefa é migrar uma tela antiga de clientes, em PHP, para React. Primeiro, quanto cada forma de organizar o projeto consome. Depois, o código nascendo token por token. Todos os números são ilustrativos.</p></div></header>
+<main>
+<section class="band pane" id="versoes"><div class="in"><h2>Duas formas de organizar o mesmo projeto</h2>
+<p class="lead">A mesma tarefa, passo a passo. Uma versão só tem o CLAUDE.md e pastas com arquivos .md. A outra também tem skills e agentes.</p>
+<div class="row" id="pas" role="group" aria-label="Passos"></div>
+<div class="row" style="margin-top:8px"><button id="pgo" class="red">Rodar</button><span id="tl">Código antigo:</span><span class="row" role="group" aria-labelledby="tl" id="tam"></span></div>
+<div class="key" style="margin:16px 0 12px"><span class="sis">Sistema e testes</span><span class="ped">Pedido</span><span class="ski">Instruções</span><span class="ant">Código antigo</span><span class="out">Escrito pelo modelo</span></div>
+<div class="duo"><div class="card" id="va"></div><div class="card" id="vb"></div></div>
+<p id="res"></p></div></section>
+<section class="band"><div class="in"><h2>Quando cada arquivo entra na leitura</h2><div class="nt">
+<div><h3>CLAUDE.md</h3><p>Entra inteiro no começo de toda sessão. Entra também na janela de cada agente que você cria, a menos que ele seja configurado para ficar sem.</p></div>
+<div><h3>Outros arquivos .md</h3><p>Se o CLAUDE.md só cita o arquivo, ele entra quando o modelo decide abri-lo. Se importa com @docs/arquivo.md, ele entra junto no começo e não economiza nada.</p></div>
+<div><h3>Regras em .claude/rules</h3><p>Entram no começo da sessão. Se a regra tem o campo paths, só entra quando o modelo mexe em arquivos daquele caminho.</p></div>
+<div><h3>Skills</h3><p>No começo entra só a descrição de cada uma. O texto completo entra quando a skill é usada.</p></div>
+<div><h3>Agentes</h3><p>Cada um trabalha em uma janela própria. Ele não vê a conversa, e só a resposta final volta para ela. O que o agente gasta também conta no seu consumo.</p></div>
+<div><h3>Releitura</h3><p>A cada pedido, o Claude Code envia a conversa inteira de novo. A parte repetida costuma vir de um cache, que é cobrado mais barato que tokens novos.</p></div>
+</div><p class="sm" style="margin-top:20px">Conferido em 28/12/2026 na documentação do Claude Code: <a href="https://code.claude.com/docs/en/memory">CLAUDE.md e regras</a>, <a href="https://code.claude.com/docs/en/context-window">janela de contexto</a>, <a href="https://code.claude.com/docs/en/sub-agents">agentes</a> e <a href="https://code.claude.com/docs/en/prompt-caching">cache</a>. Para ver os números reais do seu projeto, digite /context no Claude Code.</p></div></section>
+<section class="band pane" id="maq"><div class="in"><h2>Por dentro: um token de cada vez</h2>
+<p class="lead">Agora com textos curtos, para caber na tela. Escolha a versão e veja cada token ser lido, calculado e escrito. Os agentes ficam de fora: em cada um, a mesma máquina roda com outra leitura.</p>
+<div class="row" id="ver" role="group" aria-label="Versão" style="margin-bottom:8px"></div>
+<div id="et" role="group" aria-label="Etapas"></div>
+<div class="row"><button id="go">Gerar</button><button id="ant">Voltar um</button><button id="prox">Próximo token</button><span class="row" role="group" aria-label="Velocidade" id="vel"></span></div>
+<p id="msg" aria-live="off"></p>
+<div class="gridm">
+<div class="card"><div class="hd"><h3>Tudo o que o modelo lê</h3><span id="nt"></span></div>
+<div class="key"><span class="sis">Começo da sessão</span><span class="ped">Pedido</span><span class="ski">Instruções</span><span class="ant">Código antigo</span><span class="out">Gerado</span></div>
+<div id="mos" aria-hidden="true"></div><p class="sm" id="dica">Cada quadradinho é um token. Os contornados são as pistas do próximo.</p></div>
+<div class="card"><div class="hd"><h3>As contas com os pesos, na GPU</h3></div>
+<div id="mat"></div><p class="sm">À esquerda, o token virou números. No meio, os pesos, que nunca mudam aqui. Embaixo, o resultado.</p>
+<div id="conta"></div><div id="cam" aria-hidden="true"></div><p class="sm">A mesma receita se repete camada após camada.</p></div>
+<div class="card"><h3>Pistas no texto</h3><div id="pis"></div></div>
+<div class="card"><h3>Chances do próximo token</h3><div id="bar"></div><p id="por"></p></div>
+<div class="card w"><div class="hd"><h3 id="tit"></h3><span id="ns"></span></div><pre id="cod" tabindex="0" aria-label="Texto gerado"></pre><p class="sm">Toque em qualquer pedaço para ver as chances e as pistas dele.</p></div>
+</div></div></section>
+<section class="band" id="volta"><div class="in"><h2>Dos números de volta para o texto</h2>
+<p class="lead">Dois arquivos diferentes participam, e nenhum deles guarda a resposta. Esta miniatura roda de verdade aqui na página: tem 228 pesos e foi treinada para escrever uma única linha de código.</p>
+<div class="arq"><div><h3>Vocabulário, o arquivo pequeno</h3><p>Uma lista que liga cada número a um pedacinho de texto. Costuma ser um JSON de alguns megabytes, lido do disco uma vez e mantido na memória.</p></div>
+<div class="gde"><h3>Pesos, os arquivos gigantes</h3><p>Matrizes só de números, em formato binário, como .safetensors. Em modelos grandes, chegam a centenas de gigabytes, já carregados na memória das GPUs.</p></div></div>
+<div class="row" id="vf" role="group" aria-label="Etapas do ciclo"></div>
+<div class="row" style="margin-top:8px"><button id="vgo" class="red">Rodar</button><button id="van">Voltar</button><button id="vpr">Próxima etapa</button><button id="vre">Recomeçar</button></div>
+<p id="vmsg"></p>
+<div class="vg">
+<div class="card" id="cvo"><div class="hd"><h3>Vocabulário</h3><span>na memória</span></div><div id="vlis" class="mono"></div></div>
+<div class="card" id="cgp"><div class="hd"><h3>GPU</h3><span>só existem números aqui</span></div><div id="vgpu"></div><p id="vcon" class="sm"></p></div>
+<div class="card" id="cus"><div class="hd"><h3>O que a pessoa vê</h3></div><div id="vbal"><p>Gera o código</p><pre id="vout"></pre></div><h3>O que o programa tem</h3><div id="vnum" class="mono"></div></div>
+</div>
+<p class="sm" style="margin-top:14px">A miniatura olha só o último token e tem 16 pedacinhos no vocabulário. Um modelo de verdade relaciona todos os tokens da conversa, repete a passagem por dezenas de camadas e costuma ter de 50 mil a 200 mil pedacinhos. Os formatos citados são comuns em modelos abertos; o formato interno da Anthropic não é público.</p></div></section>
+<section class="band pane"><div class="in"><h2>De onde vieram seis pedaços do código</h2><p class="lead">O modelo não copia nem traduz linha por linha. Ele combina o que está no texto com o que aprendeu no treino.</p><div class="ori" id="ori"></div></div></section>
+<section class="band"><div class="in"><h2>O texto cresce, os pesos ficam iguais</h2><p class="lead">Quantos tokens deste exemplo o modelo tem à disposição em cada momento.</p><div id="cres"></div></div></section>
+<section class="band pane"><div class="in"><h2>O texto inteiro, em tokens</h2><p class="lead">O modelo não recebe letras. Cada pedaço vira um número, e pedaços iguais recebem sempre o mesmo número.</p><div class="row" style="margin-bottom:16px" role="group" aria-label="Mostrar como"><button id="tx" aria-pressed="true">Ver o texto</button><button id="nu" aria-pressed="false">Ver os números</button></div><div id="tudo"></div></div></section>
+<section class="band"><div class="in"><h2>O que é simplificado aqui</h2><div class="nt">
+<div><h3>Não é comparação nem busca</h3><p>Os tokens não são comparados com os pesos, e não existe um texto pronto guardado para ser encontrado. Eles viram listas de números, que são multiplicadas pelos pesos e somadas. A conta da grade é feita de verdade, com números inventados.</p></div>
+<div><h3>O tamanho</h3><p>A grade tem 96 pesos. Modelos grandes têm bilhões, e cada token vira uma lista de milhares de números. Por isso a GPU ajuda: ela faz muitas dessas contas ao mesmo tempo.</p></div>
+<div><h3>As pistas</h3><p>Aqui elas foram marcadas por palavras parecidas. No modelo, um mecanismo chamado atenção calcula quanto cada token anterior pesa no próximo, e o resultado é bem mais difuso.</p></div>
+<div><h3>Reler tudo</h3><p>Cada token novo entra no texto e influencia os seguintes. Na prática, a GPU guarda as contas já feitas dos tokens anteriores, em vez de repetir todas.</p></div>
+<div><h3>Quem abre os arquivos</h3><p>O modelo só escreve texto. Quando ele pede uma skill, um agente ou um arquivo, o programa em volta dele busca o conteúdo e o acrescenta à conversa.</p></div>
+<div><h3>O sorteio</h3><p>O próximo token é sorteado conforme as chances. O mais provável costuma sair, mas nem sempre. Por isso o mesmo pedido pode gerar códigos diferentes.</p></div>
+</div></div></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('pt-BR');
+const CM=x=>`# Sistema de vendas
+Responda em português.
+O código antigo fica em legado/ e o novo em src/.`+x;
+const MANTEM=' Mantém o filtro por cidade e o telefone formatado.';
+const COMUM=[
+['ski','',`# Migração do sistema legado
+1. Leia a tela antiga inteira antes de escrever.
+2. Crie um componente React em TypeScript para cada tela.
+3. Nunca acesse o banco pela tela. Busque os dados com fetch em /api.
+4. Use os componentes Tabela e Aviso, de @empresa/ui.
+5. Para telefone, use formataTelefone, de ../util/telefone.
+6. Mantenha os filtros, a ordem e os textos da tela antiga.
+7. Mostre um aviso durante o carregamento e outro em caso de erro.`],
+['out','O modelo pede o arquivo',`{"ferramenta": "ler_arquivo", "arquivo": "clientes.php"}`],
+['ant','Código antigo, clientes.php',`<?php
+include 'conexao.php';
+$cidade = $_GET['cidade'];
+$sql = "SELECT nome, cidade, telefone FROM clientes WHERE ativo = 1";
+if ($cidade != '') {
+  $sql .= " AND cidade = '$cidade'";
+}
+$res = mysql_query($sql . " ORDER BY nome");
+?>
+<h1>Clientes ativos</h1>
+<form>
+  <input name="cidade" placeholder="Filtrar por cidade">
+  <button>Filtrar</button>
+</form>
+<table>
+  <tr><th>Nome</th><th>Cidade</th><th>Telefone</th></tr>
+  <?php while ($c = mysql_fetch_assoc($res)) { ?>
+  <tr>
+    <td><?= $c['nome'] ?></td>
+    <td><?= $c['cidade'] ?></td>
+    <td><?= formata_telefone($c['telefone']) ?></td>
+  </tr>
+  <?php } ?>
+</table>`],
+['out','Código novo, Clientes.tsx',`import { useEffect, useState } from 'react';
+import { Tabela, Aviso } from '@empresa/ui';
+import { formataTelefone } from '../util/telefone';
+
+type Cliente = { nome: string; cidade: string; telefone: string };
+
+export function Clientes() {
+  const [cidade, setCidade] = useState('');
+  const [filtro, setFiltro] = useState('');
+  const [clientes, setClientes] = useState<Cliente[] | null>(null);
+  const [erro, setErro] = useState(false);
+
+  useEffect(() => {
+    setClientes(null);
+    setErro(false);
+    fetch('/api/clientes?ativo=1&ordem=nome&cidade=' + encodeURIComponent(filtro))
+      .then((r) => (r.ok ? r.json() : Promise.reject(r)))
+      .then(setClientes)
+      .catch(() => setErro(true));
+  }, [filtro]);
+
+  return (
+    <main>
+      <h1>Clientes ativos</h1>
+      <form onSubmit={(e) => { e.preventDefault(); setFiltro(cidade); }}>
+        <input
+          value={cidade}
+          onChange={(e) => setCidade(e.target.value)}
+          placeholder="Filtrar por cidade"
+        />
+        <button>Filtrar</button>
+      </form>
+      {erro && <Aviso>Não foi possível carregar os clientes.</Aviso>}
+      {!erro && !clientes && <Aviso>Carregando clientes...</Aviso>}
+      {clientes && (
+        <Tabela
+          colunas={['Nome', 'Cidade', 'Telefone']}
+          linhas={clientes.map((c) => [c.nome, c.cidade, formataTelefone(c.telefone)])}
+        />
+      )}
+    </main>
+  );
+}`]];
+const VERS=[
+[['sis','CLAUDE.md',CM('\nAntes de migrar uma tela, leia docs/migracao.md.')],['ped','Pedido da pessoa','Migra a tela clientes.php para React seguindo as instruções de migração.'+MANTEM],
+['out','O modelo pede o arquivo de instruções','{"ferramenta": "ler_arquivo", "arquivo": "docs/migracao.md"}'],['ski','Arquivo docs/migracao.md',COMUM[0][2]],...COMUM.slice(1)],
+[['sis','CLAUDE.md',CM('')],['sis','Descrições das skills',`Skills disponíveis:
+- migracao-legado: migra telas PHP antigas para React com TypeScript. Use quando pedirem para migrar uma tela do sistema legado.
+- relatorio-mensal: monta o relatório de vendas do mês.
+- revisao-de-texto: corrige textos em português.`],['ped','Pedido da pessoa','Migra a tela clientes.php para React usando a skill de migração.'+MANTEM],
+['out','O modelo pede a skill','{"ferramenta": "skill", "nome": "migracao-legado"}'],['ski','Texto completo da skill',COMUM[0][2]],...COMUM.slice(1)]];
+const NAME={sis:'Começo da sessão',ped:'Pedido',ski:'Instruções',ant:'Código antigo',out:'Já gerado'};
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
+const id=t=>100+hash(t)%49900,norm=w=>w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/s$/,'');
+const KEEP=/^(function|telefone|clientes|encode|component|arquivo|placeholder|preventDefault|typescript|formata|possível)$/i;
+// Quebra simplificada: palavras, pedaços de palavras longas, sinais e quebras de linha
+function cut(t){const r=[];for(const m of t.matchAll(/\n[ \n]*| ?\p{L}+| ?\d+| ?[^\s\p{L}\d]+| +/gu)){let p=m.index;
+ if(!/\p{L}/u.test(m[0])){const q=/\n/.test(m[0])?[m[0]]:m[0].match(/ ?[^ ]{1,3}| +/g);for(const x of q){r.push({t:x,w:'',a:p,e:p+x.length});p+=x.length}continue}
+ for(const x of m[0].split(/(?<=\p{Ll})(?=\p{Lu})/u)){const w=x.trim(),a=p+x.length-w.length,e=p+x.length,k=w.length>8&&!KEEP.test(w)?x.length-w.length+5:x.length;
+  for(const y of [x.slice(0,k),x.slice(k)])if(y)r.push({t:y,w:norm(w),a,e,cont:y!==x.slice(0,k)});p+=x.length}}return r}
+let B,ALL,ST,OUT,E0,vs=1;
+function build(){B=VERS[vs].map(([c,n,t])=>[c,n,t]);ALL=[];ST=[];B.forEach((b,k)=>{b.from=ALL.length;for(const x of cut(b[2]))ALL.push({...x,k,c:b[0]});if(b[0]==='out')ALL.push({t:'<fim>',w:'',k,c:'out',fim:1});b.to=ALL.length});
+ ALL.forEach((x,i)=>{if(x.c==='out'){x.s=ST.length;ST.push(i)}});OUT=B.map((b,k)=>k).filter(k=>B[k][0]==='out');E0=OUT.map(k=>ALL[B[k].from].s)}
+build();
+const REL={fetch:['fetch','query','api'],ordem:['order','ordem'],filtro:['filtro','filtrar'],erro:['erro'],carregando:['carregamento'],carregar:['carregamento'],aviso:['aviso'],tabela:['tabela','table'],linha:['tr'],coluna:['th'],catch:['erro'],api:['api','banco'],skill:['skill'],ferramenta:[],cliente:['cliente'],string:['typescript'],react:['react'],util:['util'],ui:['ui'],map:['while']};
+const NO=new Set('use set not para por com type name nome_ from value target export import const return main uma componente'.split(' '));
+const WHY={fetch:'A regra 3 das instruções proíbe acessar o banco pela tela. A consulta do PHP vira um pedido para /api.',tabela:'A regra 4 das instruções manda usar o componente da empresa, por isso ele ganha da tag comum <table>.',aviso:'A regra 7 das instruções pede um aviso no carregamento e outro em caso de erro.',map:'O while do PHP percorria os clientes. Em React, o costume é usar map, e isso vem do treino.',ordem:'O ORDER BY do código antigo virou um parâmetro do endereço.',carregando:'Saiu o segundo da lista. O sorteio favorece os mais prováveis, mas nem sempre escolhe o primeiro.'};
+const AL={tabela:['table','div'],fetch:['axios','const'],import:['export','//'],cliente:['Pessoa','Dados'],telefone:['email','celular'],cidade:['estado','nome'],nome:['id','email'],aviso:['p','div'],main:['div','section'],filtro:['busca','cidade'],erro:['falha','loading'],react:['preact','next'],function:['const','default'],export:['const','function'],const:['let','return'],return:['const','if'],h1:['h2','div'],form:['div','section'],input:['select','label'],button:['input','a'],map:['filter','forEach'],migracao:['relatorio','revisao'],skill:['ler','buscar'],ferramenta:['tool','nome'],arquivo:['caminho','nome'],string:['number','any'],type:['interface','const'],true:['false','null'],false:['true','null'],null:['undefined','[]'],then:['catch','finally'],catch:['finally','then'],effect:['State','Memo'],state:['Effect','Ref'],use:['React','create'],set:['get','on'],ordem:['sort','cidade'],ativo:['status','cidade'],empresa:['mui','components']};
+const show=t=>t==='<fim>'?'fim':/\n/.test(t)?'↵ nova linha':t.trim()?t.trim():'espaço';
+const clues=s=>{const i=ST[s],x=ALL[i];if(!x.w||x.w.length<2||NO.has(x.w))return[];const ws=REL[x.w]||[x.w],n={},r=[];
+ for(let j=i-1;j>=0;j--){const y=ALL[j];if(!y.w||!ws.includes(y.w)||(y.cont&&!x.cont))continue;n[y.c]=(n[y.c]||0)+1;if(n[y.c]<=(y.c==='out'?2:4))r.push(j)}return r};
+function odds(s){const x=ALL[ST[s]],h=hash(x.t+s),r=n=>(h>>>n)%100/100;
+ if(x.w==='carregando'&&!x.cont)return[['Buscando',44],[show(x.t),31],['Aguarde',12]].map((a,i)=>[...a,i===1]);
+ const has=clues(s).length;let p=x.fim?97:x.cont?98:!x.w?88+r(3)*11:has?72+r(3)*24:58+r(3)*32;p=Math.round(p);
+ let a=x.fim?['↵ nova linha','//']:x.cont?['ado','s']:x.w?AL[x.w]||['dados','valor']:/\n/.test(x.t)?[';','//']:[[')',','],['}',';'],['(','.'],[' =>',':']][h%4];
+ a=a.filter(v=>v.trim()!==show(x.t));if(!a.length)a=['.'];const q=Math.round((100-p)*(.55+r(9)*.2)),z=Math.floor((100-p-q)*.6);
+ return[[show(x.t),p,true],[a[0].trim(),q],a[1]&&[a[1].trim(),z]].filter(Boolean)}
+function why(s){const x=ALL[ST[s]],c=clues(s);if(x.fim)return'O modelo também escolhe quando parar: existe um token que significa fim.';if(x.cont)return'Continuação da mesma palavra. Depois do primeiro pedaço, o resto fica quase certo.';if(WHY[x.w])return WHY[x.w];
+ const o=[...new Set(c.map(j=>ALL[j].c))].filter(v=>v!=='out').map(v=>({sis:'no começo da sessão',ped:'no pedido',ski:'nas instruções',ant:'no código antigo'})[v]);
+ if(o.length)return'Há palavra igual ou parecida '+o.join(' e ').replace(/ e (?=.* e )/g,', ')+'. Isso aumenta a chance.';if(c.length)return'Repete algo que o próprio modelo acabou de escrever.';
+ return x.w?'Nenhuma pista pronta no texto. O modelo conhece esse costume de programação pelo treino, que ficou guardado nos pesos.':'Pontuação e espaços seguem as regras da linguagem, aprendidas no treino.'}
+// Grade: 8 números do token vezes 8x12 pesos fixos, conta de verdade
+const W=[...Array(8)].map((_,i)=>[...Array(12)].map((_,j)=>(hash('w'+i+'/'+j)%21-10)/10));let col=4,s=0,look=null,tm=0,sp=1,num=false;
+const cor=v=>v<0?'var(--ski)':'var(--ped)';
+function mat(q){const u=ALL[ST[q]-1],v=W.map((_,i)=>(hash(u.t+'·'+i+'·'+q)%21-10)/10),R=W[0].map((_,j)=>v.reduce((a,x,i)=>a+x*W[i][j],0));
+ $('mat').innerHTML=W.map((l,i)=>`<i style="--k:${cor(v[i])};--o:${.2+.8*Math.abs(v[i])}"></i><b></b>`+l.map((w,j)=>`<i class="${j===col?'sel':''}" style="--k:${cor(w)};--o:${.12+.75*Math.abs(w)}"></i>`).join('')).join('')+'<b></b><b></b>'+R.map((x,j)=>`<button class="r ${j===col?'sel':''}" data-j="${j}" aria-label="Ver a conta da coluna ${j+1}" style="--k:${cor(x)};--p:${Math.round(20+Math.min(80,Math.abs(x)*32))}%"></button>`).join('');
+ const f=x=>x.toFixed(1).replace('.',',').replace('-','−'),g=x=>x<0?`(${f(x)})`:f(x);
+ $('conta').innerHTML=`<b>Coluna contornada, token “${esc(show(u.t))}”:</b> <span class="mono">${v.map((x,i)=>g(x)+'×'+g(W[i][col])).join(' + ')} = <b>${R[col].toFixed(2).replace('.',',').replace('-','−')}</b></span>`}
+let cells=[];const mosaico=()=>{$('mos').innerHTML=ALL.map((x,i)=>`<i class="${x.c}" data-i="${i}"></i>`).join('');cells=[...$('mos').children]};mosaico();
+function draw(born){const q=look??s,i=ST[q],k=ALL[i].k,cl=clues(q),on=new Set(cl);
+ cells.forEach((e,j)=>{e.className=ALL[j].c+(j>i?' off':j===i?' now':on.has(j)?' on':'')});$('nt').textContent=nf(i)+' tokens lidos';
+ mat(q);
+ const src=[];for(const c of ['ski','ant','ped','sis','out']){const j=cl.filter(j=>ALL[j].c===c).pop();if(j!=null)src.push(j)}
+ $('pis').innerHTML=src.slice(0,3).map(j=>{const x=ALL[j],t=B[x.k][2],a=t.lastIndexOf('\n',x.a-1)+1;let e=t.indexOf('\n',x.e);if(e<0)e=t.length;const pre=t.slice(a,x.a).trimStart();return`<div class="${x.c}"><b>${NAME[x.c]}</b><code>${pre.length>18?'…':''}${esc(pre.slice(-18))}<mark>${esc(t.slice(x.a,x.e))}</mark>${esc(t.slice(x.e,e))}</code></div>`}).join('')||'<div>Nenhuma palavra parecida no texto. Este token se apoia no que o modelo aprendeu no treino e no que veio logo antes.</div>';
+ const od=odds(q),re=100-od.reduce((a,b)=>a+b[1],0);$('bar').innerHTML=[...od,['os outros',re]].map(([t,p,ch])=>`<div class="b ${ch?'s':''}"><code>${esc(t)}</code><div><i style="width:${p}%"></i></div><span>${p?p+'%':'<1%'}</span></div>`).join('');$('por').textContent=why(q);
+ $('tit').textContent=B[k][1];const f=ALL[B[k].from].s,last=ALL[k===ALL[ST[s]].k?ST[s]:B[k].to-1].s;
+ $('ns').textContent=nf(q-f+1)+' de '+nf(B[k].to-B[k].from)+' tokens';
+ let h='';for(let n=f;n<=last;n++){const x=ALL[ST[n]];h+=`<span data-s="${n}" class="${n===q?'now':''}${/\n/.test(x.t)?' nl':''}">${x.fim?(n===q?' fim ':''):esc(x.t)}</span>`}$('cod').innerHTML=h;
+ const n=$('cod').querySelector('.now');if(look==null&&n)$('cod').scrollTop=Math.max(0,n.offsetTop-$('cod').clientHeight+60);
+ const e=OUT.indexOf(k);[...$('et').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===e));
+ $('msg').textContent=look!=null&&look!==s?'Você está vendo um token já gerado. Aperte Gerar ou Próximo token para continuar de onde parou.':s===ST.length-1?'Pronto: o código novo está completo. Cada pedaço passou pelas mesmas contas, com os mesmos pesos.':[vs?'O modelo lê o CLAUDE.md, as descrições das skills e o pedido. A frase “usando a skill de migração” leva à escolha certa.':'O modelo lê o CLAUDE.md e o pedido. O CLAUDE.md diz onde estão as instruções de migração, então ele pede esse arquivo.',(vs?'O programa entregou o texto completo da skill':'O programa entregou o arquivo de instruções')+', que entrou na leitura. A regra 1 manda ler a tela antiga, então o modelo pede o arquivo.','Com pedido, instruções e código antigo na leitura, o modelo escreve a tela nova. Cada token gerado volta para a entrada.'][e];
+ if(born&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&sp<2){const c=$('cam');c.className='';void c.offsetWidth;c.className='a'}
+ $('go').textContent=tm?'Pausar':s===ST.length-1?'Recomeçar':'Gerar';$('ant').disabled=q===0;$('prox').disabled=s===ST.length-1&&look==null}
+const MS=[1500,420,70],stop=()=>{clearTimeout(tm);tm=0};
+function tick(){look=null;if(s<ST.length-1)s++;if(s===ST.length-1)stop();else tm=setTimeout(tick,s+1<ST.length&&E0.includes(s)?Math.max(MS[sp],1600):MS[sp]);draw(true)}
+$('go').onclick=()=>{if(tm){stop();draw()}else{if(s===ST.length-1)s=-1;tick()}};
+$('prox').onclick=()=>{stop();if(look!=null&&look<s){look++;if(look===s)look=null}else if(s<ST.length-1){look=null;s++}draw(true)};
+$('ant').onclick=()=>{stop();const q=look??s;if(q>0){look=null;s=q-1}draw()};
+const etapas=()=>$('et').innerHTML=[vs?'Escolher a skill':'Achar as instruções','Ler o código antigo','Escrever o código novo'].map((t,i)=>`<button data-e="${i}" aria-pressed="false">${t}</button>`).join('');
+etapas();
+$('et').onclick=e=>{const b=e.target.closest('button');if(b){stop();look=null;s=E0[b.dataset.e];draw(true)}};
+$('vel').innerHTML=['Devagar','Normal','Rápido'].map((t,i)=>`<button data-v="${i}" aria-pressed="${i===1}">${t}</button>`).join('');
+$('vel').onclick=e=>{const b=e.target.closest('button');if(!b)return;sp=+b.dataset.v;[...$('vel').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===sp));if(tm){clearTimeout(tm);tm=setTimeout(tick,MS[sp])}};
+$('mat').onclick=e=>{const b=e.target.closest('button');if(b){col=+b.dataset.j;mat(look??s);$('mat').querySelector(`[data-j="${col}"]`).focus()}};
+$('cod').onclick=e=>{const b=e.target.closest('span');if(b){stop();look=+b.dataset.s;draw()}};
+$('mos').onclick=e=>{const j=e.target.dataset.i;if(j!=null)$('dica').textContent=`Token “${show(ALL[j].t)}”, número ${nf(id(ALL[j].t))}. Veio de: ${NAME[ALL[j].c].toLowerCase()}.`};
+$('cam').innerHTML=[...Array(24)].map((_,i)=>`<i style="--n:${i}"></i>`).join('');
+const pos=(w,n=0)=>ALL.filter(x=>x.k===B.length-1&&x.w===w&&!x.cont)[n].s;
+const O=[["<Tabela colunas={…} />",'tabela',1,[['ski','“Use os componentes Tabela e Aviso”'],['ant','a tabela com Nome, Cidade e Telefone']]],["fetch('/api/clientes…')",'fetch',0,[['ski','“Nunca acesse o banco pela tela”'],['ant','a consulta feita com mysql_query']]],["ordem=nome",'ordem',0,[['ant','“ORDER BY nome”'],['ski','“Mantenha os filtros, a ordem e os textos”']]],["formataTelefone(c.telefone)",'formata',1,[['ped','“o telefone formatado”'],['ski','o nome da função e onde ela fica']]],["<Aviso>Carregando clientes...</Aviso>",'carregando',0,[['ski','“Mostre um aviso durante o carregamento”']]],["useState('')",'state',1,[['sis','Nenhum texto trouxe isso. É um costume do React, aprendido no treino e guardado nos pesos.']]]];
+$('ori').innerHTML=O.map(([t,,,l],i)=>`<div><code>${esc(t)}</code><ul>${l.map(([c,x])=>`<li class="${c}"><b>${c==='sis'?'Treino':NAME[c]}:</b> ${esc(x)}</li>`).join('')}</ul><button data-o="${i}" aria-label="Ver ${esc(t)} na máquina">Ver na máquina</button></div>`).join('');
+$('ori').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();const o=O[b.dataset.o];look=null;s=pos(o[1],o[2]);draw(true);$('maq').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const cresce=()=>{const CR=[['Ao receber o pedido',B[OUT[0]].from],[vs?'Depois de receber a skill':'Depois de ler as instruções',B[OUT[1]].from],['Depois de ler o código antigo',B[OUT[2]].from],['No fim do código novo',ALL.length]];
+$('cres').innerHTML=CR.map(([t,n])=>`<div class="cr"><p><span>${t}</span><strong>${nf(n)}</strong></p><div>${B.filter(b=>b.from<n).map(b=>`<i class="${b[0]}" style="width:${(b.to-b.from)/ALL.length*100}%"></i>`).join('')}</div></div>`).join('')+'<div class="cr"><p><span>Pesos da grade de exemplo, em todos os momentos</span><strong>96</strong></p><div class="pe"></div></div>'};cresce();
+const tudo=()=>{const op=[...$('tudo').children].map(d=>d.open);$('tudo').innerHTML=B.map((b,k)=>`<details class="${b[0]}" ${(op.length===B.length?op[k]:b[0]==='ped'||b[0]==='ski')?'open':''}><summary>${b[1]}, ${nf(b.to-b.from)} tokens</summary><div class="tk mono">${ALL.slice(b.from,b.to).map(x=>`<span>${num?id(x.t):x.fim?'fim':/\n/.test(x.t)?'↵':esc(x.t)}</span>${/\n/.test(x.t)?'<u></u>':''}`).join('')}</div></details>`).join('');$('tx').setAttribute('aria-pressed',!num);$('nu').setAttribute('aria-pressed',num)};
+$('tx').onclick=()=>{num=false;tudo()};$('nu').onclick=()=>{num=true;tudo()};tudo();
+s=pos('fetch');
+const versao=()=>$('ver').innerHTML=['Só contexto','Completa'].map((t,i)=>`<button data-x="${i}" aria-pressed="${i===vs}">${t}</button>`).join('');versao();
+$('ver').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.x===vs)return;stop();const e0=OUT.indexOf(ALL[ST[s]].k),d=s-E0[e0];vs=+b.dataset.x;build();s=e0===2?E0[2]+d:E0[e0];look=null;mosaico();etapas();cresce();tudo();versao();$('dica').textContent='Cada quadradinho é um token. Os contornados são as pistas do próximo.';draw();$('ver').children[vs].focus()};
+draw();
+
+// ===== Comparação: só contexto e completa =====
+// Cada passo é um pedido ao modelo: [escrito pelo modelo, o que volta para a leitura]. Tamanhos inventados.
+const TAM=[['Pequeno',.15],['Médio',1],['Grande',4]],BASE=4500,CMD=1200;let tz=1,pa=6,pt=0;
+const PASSOS=['Abrir a sessão','Buscar instruções','Ler o código','Escrever','Revisar','Corrigir','Concluir'];
+function cen(){const f=TAM[tz][1],leg=[2600,5200,900].map(x=>Math.round(x*f/10)*10),L=leg.reduce((a,b)=>a+b);
+ const ag=(nome,vai)=>({nome,ini:[['sis',900],['ski',CMD+500],['out',150]],vai});
+ return{leg,A:{ini:[['sis',BASE],['ski',CMD],['ped',60]],r:[[120,[['ski',3600]]],[100,[['ant',L]]],[2400,[['sis',80]]],[120,[['sis',1200]]],[500,[['sis',80]]],[300,[]]],ag:{}},
+ B:{ini:[['sis',BASE],['ski',CMD+500],['ped',60]],r:[[80,[['ski',1500]]],[250,[['ski',2100],['out',700]]],[2400,[['sis',80]]],[150,[['out',300]]],[500,[['sis',80]]],[300,[]]],
+  ag:{2:ag('leitor-do-legado',[[120,[['ant',L]]],[700,[]]]),4:ag('revisor',[[100,[['out',2400],['sis',1200]]],[300,[]]])}}}}
+const soma=a=>a.reduce((x,y)=>x+y[1],0);
+// Soma os pedidos: em cada um, o que já tinha sido enviado conta como relido; o resto conta como novo
+function conv(ini,r,n){const ctx=[...ini],p=[];let ja=0;for(const [o,v] of r.slice(0,n)){const t=soma(ctx);p.push({re:ja,nv:t-ja,o});ja=t+o;ctx.push(['out',o],...v)}return{ctx,p}}
+function calc(v,n){const m=conv(v.ini,v.r,n),ags=[],ped=[];for(let i=1;i<=n;i++){ped.push(m.p[i-1]);const g=v.ag[i];if(g){const c=conv(g.ini,g.vai,9);ags.push({nome:g.nome,...c,volta:g.vai.at(-1)[0]});c.p.forEach(x=>ped.push({...x,g:1}))}}
+ return{m,ags,ped,uso:soma(m.ctx),novo:ped.reduce((a,x)=>a+x.nv+x.o,0),re:ped.reduce((a,x)=>a+x.re,0)}}
+const barra=(c,mx,p)=>`<div class="jan ${p||''}">${c.map(([k,n])=>`<i class="${k}" style="width:${n/mx*100}%"></i>`).join('')}</div>`;
+const CAP=[['Entram o sistema do Claude Code, o CLAUDE.md inteiro e o pedido. As pastas ficam de fora.','O CLAUDE.md aponta os arquivos. O modelo abre três, e eles entram inteiros.','Todo o código antigo entra na conversa principal e fica lá até o fim.','O modelo escreve a tela nova e relê tudo a cada pedido.','A revisão acontece na mesma conversa, e o resultado dos testes entra nela.','A correção é escrita com a janela já cheia.','O modelo resume o que fez. O arquivo de relatórios nunca foi aberto e não gastou nada.'],
+['Entram também as descrições das skills e dos agentes, só algumas linhas de cada.','A descrição combina com o pedido, e o texto completo da skill entra.','O agente leitor lê o código antigo na janela dele e devolve só um resumo. Os padrões entram na conversa.','O modelo escreve a partir do resumo. Se faltar um detalhe no resumo, ele pode ter de abrir o arquivo.','O agente revisor começa do zero, lê a tela nova e os testes e devolve um relatório curto.','A correção é feita na conversa principal, que continua mais leve.','O modelo resume o que fez. As outras skills só gastaram a descrição.']];
+function comp(){const c=cen(),T=[calc(c.A,pa),calc(c.B,pa)],F=[calc(c.A,6),calc(c.B,6)],mx=Math.max(...F.flatMap(x=>[x.uso,...x.ags.map(a=>soma(a.ctx))])),mp=Math.max(...F.flatMap(x=>x.ped.map(p=>p.re+p.nv+p.o))),[l1,l2,l3]=c.leg;
+ // [nome, tokens, cor, passo em que entra na conversa, passo em que entra na janela de um agente]
+ const leg=q=>[['legado/'],['  clientes.php',l1,'ant',...q],['  funcoes.php',l2,'ant',...q],['  conexao.php',l3,'ant',...q],['src/'],['  Clientes.tsx',2400,'out',3]];
+ const TR=[[['CLAUDE.md',CMD,'ski',0],['.claude/'],['  settings.json',0],['docs/'],['  migracao.md',1500,'ski',1],['  padroes-react.md',1200,'ski',1],['  api.md',900,'ski',1],['  relatorios.md',1100],...leg([2])],
+ [['CLAUDE.md',CMD,'ski',0],['.claude/'],['  settings.json',0],['  skills/'],['    descrições',300,'ski',0],['    migracao-legado',1500,'ski',1],['    relatorio-mensal',1100],['  agents/'],['    descrições',200,'ski',0],['    leitor-do-legado',400,'ski',99,2],['    revisor',400,'ski',99,4],['docs/'],['  padroes-react.md',1200,'ski',2],['  api.md',900,'ski',2],...leg([99,2])]];
+ ['va','vb'].forEach((id,i)=>{const x=T[i];$(id).innerHTML=`<h3>${['Só contexto','Completa, com skills e agentes'][i]}</h3><p class="cap">${CAP[i][pa]}</p>
+ <div class="fig"><div><strong>${nf(x.uso)}</strong><span>na conversa principal</span></div><div><strong>${nf(x.novo)}</strong><span>novos já processados</span></div><div><strong>${nf(x.re)}</strong><span>relidos já processados</span></div></div>
+ <div class="tree mono">${TR[i].map(([n,t,c,a,g])=>{const e=pa>=(a??99),h=!e&&pa>=(g??99);return`<div class="${c||''} ${e?'in1':h?'ag':''}"><span>${n}</span>${t==null?'':`<span>${h?'no agente ':''}${n.includes('settings')?'não entra':nf(t)}</span>`}</div>`}).join('')}</div>
+ <h4>Conversa principal <span>${nf(x.uso)} tokens</span></h4>${barra(x.m.ctx,mx)}
+ ${i?x.ags.map(a=>`<h4>Agente ${a.nome} <span>${nf(soma(a.ctx))} tokens, devolveu ${nf(a.volta)}</span></h4>${barra(a.ctx,mx,'p')}`).join('')||'<p class="sm">Nenhum agente trabalhou ainda.</p>':'<p class="sm">Sem agentes: tudo fica em uma janela só.</p>'}
+ <h4>Cada pedido ao modelo <span>${x.ped.length} até aqui</span></h4><div class="ped2" role="img" aria-label="${x.ped.length} pedidos; ${nf(x.novo)} tokens novos e ${nf(x.re)} relidos">${x.ped.map(p=>`<div class="${p.g?'g':''}"><i class="nv" style="height:${(p.nv+p.o)/mp*100}%"></i><i class="re" style="height:${p.re/mp*100}%"></i></div>`).join('')}</div>
+ <p class="sm">Topo da coluna: tokens novos. Base: relidos.${i?' Topo roxo: pedido de um agente.':''}</p>`});
+ const [a,b]=T,d=(x,y)=>x<y?'menos':'mais',tot=[a.novo+a.re,b.novo+b.re];
+ $('res').textContent=pa<6?'Avance até Concluir para comparar o total.':`Com código antigo ${TAM[tz][0].toLowerCase()}, a versão completa termina com ${d(b.uso,a.uso)} tokens na conversa principal (${nf(b.uso)} contra ${nf(a.uso)}). Somando os agentes, ela processou ${d(b.novo,a.novo)} tokens novos e ${d(b.re,a.re)} tokens relidos: no total, ${nf(tot[1])} contra ${nf(tot[0])}. Troque o tamanho do código antigo para ver o resultado mudar.`;
+ $('pas').innerHTML=PASSOS.map((t,i)=>`<button data-p="${i}" aria-pressed="${i===pa}">${t}</button>`).join('');$('tam').innerHTML=TAM.map(([t],i)=>`<button data-t="${i}" aria-pressed="${i===tz}">${t}</button>`).join('');$('pgo').textContent=pt?'Pausar':pa===6?'Rodar do início':'Rodar'}
+const pstop=()=>{clearTimeout(pt);pt=0},ptick=()=>{pa++;pt=pa<6?setTimeout(ptick,3200):0;comp()};
+$('pgo').onclick=()=>{if(pt){pstop();comp()}else{if(pa===6)pa=-1;ptick()}};
+$('pas').onclick=e=>{const b=e.target.closest('button');if(b){pstop();pa=+b.dataset.p;comp();$('pas').children[pa].focus()}};
+$('tam').onclick=e=>{const b=e.target.closest('button');if(b){tz=+b.dataset.t;comp();$('tam').children[tz].focus()}};
+comp();
+
+// ===== Ida e volta: rede minúscula treinada de verdade =====
+// VO: vocabulário. ME: entrada (uma linha por token). MW: camada. MU: saída (uma linha por token). Usa só o último token.
+const VO=["class"," lista","');"," await"," código","/","<table>"," ="," fetch","client","<fim>"," echo","es","const","('/","api"];
+const ME=[[-0.8,0.67,-0.34,-0.46,0.37,0.05],[-0.13,1.06,0.27,-0.36,0.87,-0.49],[0.17,-0.04,-0.67,1.08,0.88,-0.65],[-0.36,0.67,0.78,0.2,-1.13,-0.47],[-0.07,1.2,0.12,0.55,0.65,1.15],[-0.2,-0.45,0.94,-0.71,-1.16,-0.06],[-0.11,-0.33,0.7,0.09,0.37,0.6],[-1.71,-0.07,-0.22,0.22,-0.27,-0.41],[0.54,-0.88,-0.51,0.2,0.85,1.13],[-0.03,-1.22,-0.32,-0.95,-0.42,-0.56],[-0.27,0.05,0.18,-0.43,0.65,-0.07],[0.58,0.22,0.21,0.03,0.01,0.3],[1.51,-0.34,0.66,-0.44,0.26,-0.44],[0.08,0.7,0.88,1.1,-0.88,0.65],[-1.04,-0.12,-0.89,-0.79,0.85,-0.93],[0.03,-1,-0.07,0.39,-0.89,1.23]];
+const MW=[[1.21,1.31,-0.15,1.12,0.83,-0.75],[-1.77,-0.32,-0.56,-0.53,-0.37,-1.81],[0.33,0.03,0.3,-0.57,1.02,-1.46],[-1.1,1.36,-1.34,-0.54,-0.44,0.47],[-0.3,0.88,-0.68,1.51,-1.93,0.38],[0.66,0.64,-1.59,-1.21,-0.16,0.11]];
+const MU=[[-0.29,0.23,0.18,0.22,0.1,-0.31],[-0.91,0.55,-1.37,-0.89,1.31,-1.1],[1.02,1.16,1.08,1.26,0.95,-0.89],[-1.17,-0.83,0.8,-1.31,-0.65,1],[0.25,-0.02,-0.19,0.14,0.18,-0.14],[1.27,0.43,-0.93,-1.22,0.96,1.23],[0.08,0.36,0.31,-0.17,0.03,-0.19],[-1.29,-0.3,-0.03,0.86,-0.95,-1.81],[-0.81,-0.91,0.79,-1.03,1.19,-1.21],[1.47,-1.1,1.27,-1.22,0.64,-0.82],[-1.18,1.47,-0.5,1.16,-0.6,1],[-0.39,0.27,0.19,0.29,0.46,0.11],[1.33,-1.1,1.01,0.9,0.91,1.19],[-0.69,0.72,-1.36,-1.02,-1.45,-0.98],[1.51,1.18,-0.83,0.56,-1.1,0.84],[-0.82,-0.84,1.09,1.26,-0.63,1.14]];
+const roda=x=>{const e=ME[x],h=MW[0].map((_,j)=>Math.tanh(e.reduce((a,v,i)=>a+v*MW[i][j],0))),z=MU.map(l=>l.reduce((a,v,j)=>a+v*h[j],0)),q=z.map(Math.exp),S=q.reduce((a,b)=>a+b);return{e,h,z,p:q.map(v=>v/S),y:z.indexOf(Math.max(...z))}};
+const FIM=VO.indexOf('<fim>'),SQ=[VO.indexOf(' código')];while(SQ.at(-1)!==FIM&&SQ.length<40)SQ.push(roda(SQ.at(-1)).y);
+const VF=['Número de entrada','Número vira vetor','Contas com os pesos','Pontuar o vocabulário','Número vira texto'],VT=(SQ.length-1)*5;let vq=SQ.indexOf(VO.indexOf(' fetch'))*5-1,vt=0;
+const vir=(x,c=2)=>x.toFixed(c).replace('.',',').replace('-','−'),cel=(m,li=-1)=>m.map((l,i)=>l.map(v=>`<i class="${i===li?'li':''}" style="--k:${cor(v)};--o:${Math.min(1,.12+.4*Math.abs(v))}"></i>`).join('')).join('');
+function volta(){const n=Math.floor(vq/5),f=vq%5,x=SQ[n],y=SQ[n+1],c=roda(x),pt=t=>`“${t.trim()}”`,out=SQ.slice(1,n+1+(f===4)),fim=y===FIM;
+ $('vf').innerHTML=VF.map((t,i)=>`<button data-f="${i}" aria-pressed="${i===f}">${t}</button>`).join('');
+ $('vmsg').textContent=[n?`O número ${x} acabou de ser escolhido, então volta direto para a entrada. O programa não precisa reler o texto.`:`O pedido é cortado em pedacinhos. O vocabulário diz que ${pt(VO[x])} é o número ${x}, e só o número segue para a GPU.`,
+  `O número ${x} escolhe a linha ${x} da matriz de entrada. Essa linha, com 6 números, é o vetor do token.`,
+  'O vetor é multiplicado pelos pesos da camada e somado. Sai outro vetor. Nada foi procurado: é só conta, feita em paralelo.',
+  `O resultado é multiplicado pela matriz de saída, que tem uma linha para cada posição do vocabulário. A posição ${y} fez mais pontos. A GPU ainda não sabe que texto é esse.`,
+  fim?`A posição ${y} guarda o sinal de fim. O programa para e não mostra mais nada. A linha está completa.`:`O programa abre a posição ${y} da lista e encontra ${pt(VO[y])}. Vai direto, sem procurar, e cola o pedacinho na tela.`][f];
+ const lv=f===0&&!n?x:f===4?y:-1;$('vlis').innerHTML=VO.map((t,i)=>`<div class="${i===lv?'li':''}"><b>${i}</b><span>${esc(t.trim())}</span></div>`).join('');
+ const no=k=>`<div class="mt no">${'<i></i>'.repeat(k)}</div>`,col=v=>`<div class="mt">${cel(v.map(a=>[a]))}</div>`;
+ $('vgpu').innerHTML=`<h4></h4><h4>Matriz de entrada</h4><h4></h4><h4>Pesos da camada</h4><h4></h4><h4>Chance de cada posição</h4>
+ <div class="nb mono">${VO.map((_,i)=>`<span class="${i===x&&f<2?'li':''}">${i}</span>`).join('')}</div><div class="mt c6">${cel(ME,f===1?x:-1)}</div>${f>0?col(c.e):no(6)}<div class="mt c6">${cel(MW)}</div>${f>1?col(c.h):no(6)}
+ <div class="sc">${c.p.map((p,i)=>`<div class="${f>2?i===y?'li':'':'ap'}"><i style="width:${f>2?Math.max(1,p*100):1}%"></i><span>${f>2?Math.round(p*100)+'%':i}</span></div>`).join('')}</div>`;
+ $('vcon').innerHTML=f===1?`Vetor do token ${x}: <span class="mono">${c.e.map(v=>vir(v)).join('  ')}</span>`:f===2?`Resultado da camada: <span class="mono">${c.h.map(v=>vir(v)).join('  ')}</span>`:f===3?`Pontos da posição ${y}: <span class="mono">${MU[y].map((w,j)=>`(${vir(c.h[j])})×(${vir(w)})`).join(' + ')} = <b>${vir(c.z[y])}</b></span>`:f===4?`A GPU entregou só isto: <b class="mono">${y}</b>`:`Entrou na GPU: <b class="mono">${x}</b>`;
+ const u=f===4;$('vout').innerHTML=out.filter(i=>i!==FIM).map((i,k,a)=>{const t=esc(VO[i]);return u&&!fim&&k===a.length-1?`<mark>${t}</mark>`:t}).join('')||'<span class="sm">Ainda nada.</span>';
+ $('vnum').innerHTML=[SQ[0],...out].map((i,k,a)=>k===a.length-1&&(u||f===0)?`<mark>${i}</mark>`:i).join(' ');
+ $('cvo').classList.toggle('at',lv>=0);$('cgp').classList.toggle('at',f>0&&f<4);$('cus').classList.toggle('at',u||f===0);
+ $('vgo').textContent=vt?'Pausar':'Rodar';$('van').disabled=vq===0;$('vpr').disabled=$('vgo').disabled=vq===VT-1}
+const vpara=()=>{clearTimeout(vt);vt=0},vanda=()=>{vq++;vt=vq<VT-1?setTimeout(vanda,1400):0;volta()};
+$('vgo').onclick=()=>{if(vt){vpara();volta()}else vanda()};$('vpr').onclick=()=>{vpara();if(vq<VT-1)vq++;volta()};$('van').onclick=()=>{vpara();if(vq)vq--;volta()};$('vre').onclick=()=>{vpara();vq=0;volta()};
+$('vf').onclick=e=>{const b=e.target.closest('button');if(b){vpara();const f=+b.dataset.f;vq=vq-vq%5+f;volta();$('vf').children[f].focus()}};
+volta();
+}</script></body></html>

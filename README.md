@@ -23,6 +23,7 @@ O modelo imita o estilo de Machado de Assis, mas não entende perguntas: ele só
 | `mini_gpt.py` | O modelo e o treino, comentados em português |
 | `graficos.py` | Os desenhos usados no notebook |
 | `dados/machado.txt` | O texto de treino |
+| [`exemplos/do-pedido-ao-codigo/`](exemplos/do-pedido-ao-codigo) | Página interativa: como um pedido vira tokens, passa pelos pesos e volta como código |
 
 ## Rodar sem o Colab
 
