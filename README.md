@@ -23,6 +23,7 @@ O modelo imita o estilo de Shakespeare, mas não entende perguntas: ele só apre
 | `mini_shakespeare.py` | O modelo e o treino, comentados em português |
 | `graficos.py` | Os desenhos usados no notebook |
 | `dados/shakespeare.txt` | O texto de treino (conjunto [Tiny Shakespeare](https://github.com/karpathy/char-rnn/tree/master/data/tinyshakespeare), de Andrej Karpathy) |
+| [`exemplos/do-pedido-ao-codigo/`](exemplos/do-pedido-ao-codigo) | Página interativa: como um pedido vira tokens, passa pelos pesos e volta como código |
 
 ## Rodar sem o Colab
 
