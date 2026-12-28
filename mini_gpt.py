@@ -1,5 +1,5 @@
 """
-MINI SHAKESPEARE: um pequeno modelo de linguagem treinado do zero.
+MINI GPT: um pequeno modelo de linguagem treinado do zero.
 
 É a mesma ideia central dos grandes modelos (um Transformer que prevê o próximo
 pedaço de texto), só que pequena o bastante para rodar num computador comum.
@@ -11,14 +11,14 @@ Instalar (uma vez só):
     pip install torch
 
 Usar:
-    python mini_shakespeare.py ver        mostra como o texto vira números (segundos)
-    python mini_shakespeare.py treinar    treina o modelo e salva em modelo.pt
-    python mini_shakespeare.py gerar      escreve texto com o modelo já treinado
+    python mini_gpt.py ver        mostra como o texto vira números (segundos)
+    python mini_gpt.py treinar    treina o modelo e salva em modelo.pt
+    python mini_gpt.py gerar      escreve texto com o modelo já treinado
 
 Opções:
-    python mini_shakespeare.py treinar --passos 5000
-    python mini_shakespeare.py treinar --texto meu_livro.txt
-    python mini_shakespeare.py gerar --inicio "ROMEO:" --temperatura 0.5
+    python mini_gpt.py treinar --passos 5000
+    python mini_gpt.py treinar --texto meu_livro.txt
+    python mini_gpt.py gerar --inicio "Capitu " --temperatura 0.5
 """
 
 import argparse
@@ -31,7 +31,7 @@ import torch.nn as nn
 from torch.nn import functional as F
 
 PASTA = Path(__file__).resolve().parent
-ARQUIVO_TEXTO = PASTA / "dados" / "shakespeare.txt"
+ARQUIVO_TEXTO = PASTA / "dados" / "machado.txt"
 ARQUIVO_MODELO = PASTA / "modelo.pt"
 
 # Tamanho do modelo. Aumentar deixa o texto melhor e o treino mais lento.
@@ -273,12 +273,12 @@ def comando_treinar(args):
     treinar(modelo, estudo, prova, args.passos, ao_avaliar=mostrar)
     salvar(modelo, vocabulario)
     print(f"\nModelo salvo em {ARQUIVO_MODELO}")
-    print("Agora experimente: python mini_shakespeare.py gerar")
+    print("Agora experimente: python mini_gpt.py gerar")
 
 
 def comando_gerar(args):
     if not ARQUIVO_MODELO.exists():
-        raise SystemExit("Ainda não há modelo. Rode antes: python mini_shakespeare.py treinar")
+        raise SystemExit("Ainda não há modelo. Rode antes: python mini_gpt.py treinar")
     salvo = torch.load(ARQUIVO_MODELO, map_location=APARELHO, weights_only=True)
     vocabulario = salvo["vocabulario"]
     desconhecidas = sorted(set(args.inicio) - set(vocabulario))
@@ -319,7 +319,7 @@ def positivo(tipo):
 def principal():
     leitor = argparse.ArgumentParser(description="Mini modelo de linguagem para estudo")
     leitor.add_argument("acao", choices=["ver", "treinar", "gerar"])
-    leitor.add_argument("--texto", help="arquivo .txt (UTF-8) para usar no lugar de Shakespeare")
+    leitor.add_argument("--texto", help="arquivo .txt (UTF-8) para usar no lugar de Machado de Assis")
     leitor.add_argument("--passos", type=positivo(int), default=3000)
     leitor.add_argument("--inicio", default="\n", help="começo do texto a ser gerado")
     leitor.add_argument("--quantidade", type=positivo(int), default=500)

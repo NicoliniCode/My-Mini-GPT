@@ -9,7 +9,7 @@ import torch
 from IPython.display import HTML, clear_output, display
 from matplotlib.colors import LinearSegmentedColormap
 
-import mini_shakespeare as ms
+import mini_gpt as ms
 
 AZUL, LARANJA = "#257de0", "#f47230"
 TINTA, TINTA_LEVE, GRADE, EIXO = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
@@ -80,7 +80,7 @@ def proxima_letra(modelo, vocabulario, texto):
 class PainelDeTreino:
     """Redesenha o painel a cada avaliação, para ver o modelo aprendendo ao vivo."""
 
-    def __init__(self, modelo, vocabulario, passos, frase="My lord, I will spea", certa="k"):
+    def __init__(self, modelo, vocabulario, passos, frase="Capitu não disse nad", certa="a"):
         self.modelo, self.vocabulario, self.passos = modelo, vocabulario, passos
         self.frase, self.certa = frase, certa
         self.historico = []   # (passo, erro no estudo, erro na prova)
@@ -188,26 +188,29 @@ def atencao(modelo, vocabulario, frase):
 
 
 def _limpar(texto, vocabulario):
-    """Tira acentos e descarta o que não existe no vocabulário do modelo."""
-    sem_acento = unicodedata.normalize("NFD", texto)
-    return "".join(letra for letra in sem_acento if letra in vocabulario)
+    """Mantém o que o modelo conhece; do resto, tenta tirar o acento ou descarta."""
+    limpo = []
+    for letra in unicodedata.normalize("NFC", texto):
+        if letra not in vocabulario:
+            letra = unicodedata.normalize("NFD", letra)[0]
+        if letra in vocabulario:
+            limpo.append(letra)
+    return "".join(limpo)
 
 
-def responder(modelo, vocabulario, pergunta, personagem="ROMEO", temperatura=0.6):
-    """Monta uma cena: alguém faz a pergunta e o modelo escreve a fala do personagem."""
-    pergunta = _limpar(pergunta, vocabulario).strip()
-    cena = f"First Citizen:\n{pergunta}\n\n{personagem}:\n"
-    tudo = ms.escrever(modelo, vocabulario, cena, 300, temperatura, parar_em="\n\n")
-    return tudo[len(cena):].strip()
+def responder(modelo, vocabulario, pergunta, temperatura=0.6):
+    """Monta um diálogo como os do livro: a pergunta numa linha e a resposta na seguinte."""
+    pergunta = " ".join(_limpar(pergunta, vocabulario).split())
+    dialogo = f"\n— {pergunta}\n— "
+    tudo = ms.escrever(modelo, vocabulario, dialogo, 300, temperatura, parar_em="\n")
+    return tudo[len(dialogo):].strip()
 
 
 def caixa_de_perguntas(modelo, vocabulario):
     import ipywidgets as w
 
-    pergunta = w.Text(value="What is love?", description="Pergunta:",
+    pergunta = w.Text(value="Você gosta de Capitu?", description="Pergunta:",
                       layout=w.Layout(width="600px"))
-    personagem = w.Dropdown(options=["ROMEO", "JULIET", "KING RICHARD III", "MENENIUS"],
-                            description="Quem fala:")
     temperatura = w.FloatSlider(value=0.6, min=0.2, max=1.4, step=0.1, description="Ousadia:")
     botao = w.Button(description="Perguntar", button_style="primary")
     saida = w.Output()
@@ -218,10 +221,9 @@ def caixa_de_perguntas(modelo, vocabulario):
             if not _limpar(pergunta.value, vocabulario).strip():
                 print("Escreva uma pergunta primeiro.")
                 return
-            fala = responder(modelo, vocabulario, pergunta.value, personagem.value,
-                             temperatura.value)
-            display(HTML(f'<div style="{CAIXA}"><b>{personagem.value}</b>'
+            fala = responder(modelo, vocabulario, pergunta.value, temperatura.value)
+            display(HTML(f'<div style="{CAIXA}"><b>O modelo responde:</b>'
                          f'<div style="white-space:pre-wrap">{html.escape(fala)}</div></div>'))
 
     botao.on_click(ao_clicar)
-    display(w.VBox([pergunta, personagem, temperatura, botao, saida]))
+    display(w.VBox([pergunta, temperatura, botao, saida]))
