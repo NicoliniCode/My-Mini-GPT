@@ -1,6 +1,6 @@
 # My Mini GPT
 
-Uma pequena IA de texto, treinada do zero com Shakespeare, para entender como os modelos de linguagem funcionam.
+Uma pequena IA de texto, treinada do zero com textos de Machado de Assis, para entender como os modelos de linguagem funcionam.
 
 [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NicoliniCode/My-Mini-GPT/blob/main/mini_gpt_colab.ipynb)
 
@@ -13,21 +13,25 @@ Clique no botão acima, escolha uma GPU em *Ambiente de execução → Alterar o
 5. para onde ele "olha" ao escolher cada letra (atenção);
 6. uma caixa para fazer perguntas ao modelo treinado.
 
-O modelo imita o estilo de Shakespeare, mas não entende perguntas: ele só aprendeu a continuar textos.
+O modelo imita o estilo de Machado de Assis, mas não entende perguntas: ele só aprendeu a continuar textos.
 
 ## Arquivos
 
 | Arquivo | O que é |
 |---|---|
 | `mini_gpt_colab.ipynb` | O notebook, com explicações e gráficos |
-| `mini_shakespeare.py` | O modelo e o treino, comentados em português |
+| `mini_gpt.py` | O modelo e o treino, comentados em português |
 | `graficos.py` | Os desenhos usados no notebook |
-| `dados/shakespeare.txt` | O texto de treino (conjunto [Tiny Shakespeare](https://github.com/karpathy/char-rnn/tree/master/data/tinyshakespeare), de Andrej Karpathy) |
+| `dados/machado.txt` | O texto de treino |
 
 ## Rodar sem o Colab
 
 ```
 pip install torch
-python mini_shakespeare.py treinar
-python mini_shakespeare.py gerar --inicio "ROMEO:"
+python mini_gpt.py treinar
+python mini_gpt.py gerar --inicio "Capitu "
 ```
+
+## Sobre o texto
+
+São três romances de Machado de Assis (1839-1908), em domínio público: *Memórias Póstumas de Brás Cubas*, *Quincas Borba* e *Dom Casmurro*. A transcrição digital é a da [Obra Completa publicada pelo MEC](http://machado.mec.gov.br/), obtida pelo [NLTK](https://github.com/nltk/nltk_data), que a distribui como domínio público. Para o treino, foram retirados os prólogos, os títulos dos capítulos e os poucos parágrafos com símbolos raros.
